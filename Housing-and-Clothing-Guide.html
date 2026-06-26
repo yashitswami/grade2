@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Housing &amp; Clothing — A Cozy Adventure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root{
+    --brick:#D9694B;
+    --roof:#C0492B;
+    --wall:#F2C879;
+    --sky:#86C5E8;
+    --grass:#7FBF6A;
+    --wood:#A9743C;
+    --cream:#FFF6E8;
+    --sun:#FFC857;
+    --leaf:#5BB85C;
+    --pop:#FF7A8A;
+    --violet:#9B8CFF;
+    --teal:#3FB6A8;
+    --ink:#3a2a20;
+    --soft:#6b5240;
+    --shadow:rgba(58,42,32,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Nunito',sans-serif;color:var(--ink);line-height:1.55;
+    background:linear-gradient(180deg,#AEDcF2 0%,#CDEAF6 24%,#F4E7CE 56%,#E9F2DB 100%);
+    background-attachment:fixed;overflow-x:hidden;
+  }
+  .page{max-width:860px;margin:0 auto;padding:18px 16px 80px}
+
+  /* drifting clouds */
+  .bgcloud{position:fixed;color:#fff;opacity:.55;z-index:0;animation:drift linear infinite;pointer-events:none}
+  @keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(112vw)}}
+  .page>*{position:relative;z-index:1}
+
+  /* hero */
+  .hero{text-align:center;padding:22px 14px 8px}
+  .house-mascot{width:160px;height:140px;margin:0 auto;animation:bob 3s ease-in-out infinite}
+  .house-mascot svg{width:100%;height:100%;filter:drop-shadow(0 6px 8px var(--shadow))}
+  @keyframes bob{50%{transform:translateY(-12px)}}
+  .hero h1{font-family:'Fredoka';font-weight:700;font-size:clamp(28px,7.5vw,52px);color:#fff;
+    text-shadow:0 3px 0 var(--roof),0 6px 14px var(--shadow);margin-top:4px;line-height:1.05}
+  .hero .tag{display:inline-block;margin-top:12px;background:#fff;color:var(--soft);font-weight:800;
+    padding:8px 20px;border-radius:30px;box-shadow:0 4px 0 var(--shadow);font-size:15px}
+
+  .toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+  .toc a{background:#fff;color:var(--soft);text-decoration:none;font-weight:700;font-size:13px;
+    padding:7px 14px;border-radius:20px;box-shadow:0 3px 0 var(--shadow);transition:.12s}
+  .toc a:hover{transform:translateY(-2px);background:var(--sun);color:#5a4326}
+
+  .card{background:rgba(255,255,255,.97);border-radius:30px;padding:24px 22px;margin:20px 0;
+    box-shadow:0 8px 0 var(--shadow),0 16px 34px rgba(58,42,32,.14);border:4px solid #fff}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Fredoka';font-weight:600;font-size:13px;
+    letter-spacing:.5px;color:#fff;padding:6px 16px;border-radius:20px;text-transform:uppercase;margin-bottom:12px}
+  .c-house{background:var(--brick)}.c-room{background:var(--teal)}.c-cloth{background:var(--violet)}
+  .c-fibre{background:var(--leaf)}.c-game{background:var(--sun);color:#5a4326}.c-quiz{background:#5478C4}
+
+  h2{font-family:'Fredoka';font-weight:700;font-size:clamp(23px,5.4vw,33px);line-height:1.15;margin-bottom:6px}
+  h3{font-family:'Fredoka';font-weight:600;font-size:20px;margin:16px 0 6px;color:var(--soft)}
+  p{font-size:17px;margin:8px 0}.big{font-size:19px}
+  b{color:#241810}.pop{color:var(--pop);font-weight:800}
+
+  .define{background:linear-gradient(135deg,#FFF3D6,#FFE7B5);border:3px dashed #E6BE63;border-radius:20px;
+    padding:16px 18px;margin:14px 0;font-size:18px}
+  .define .word{font-family:'Fredoka';color:var(--roof);font-size:20px;display:block;margin-bottom:2px}
+
+  .fact{display:flex;gap:14px;align-items:flex-start;background:#FBF1DF;border-radius:18px;padding:14px 16px;
+    margin:12px 0;border-left:7px solid var(--brick)}
+  .fact .ic{font-size:30px;flex-shrink:0;line-height:1}
+  .fact.green{background:#EDF7E6;border-color:var(--leaf)}
+  .fact.violet{background:#F1EEFF;border-color:var(--violet)}
+  .fact.teal{background:#E1F6F3;border-color:var(--teal)}
+
+  /* house-type cards (tap to flip) */
+  .htypes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  @media(max-width:560px){.htypes{grid-template-columns:1fr}}
+  .htype{background:#fff;border:3px solid #EEDFC6;border-radius:20px;padding:14px;cursor:pointer;
+    box-shadow:0 5px 0 var(--shadow);transition:.15s;text-align:center}
+  .htype:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shadow)}
+  .htype .hicon{width:84px;height:70px;margin:0 auto 4px}
+  .htype b{font-family:'Fredoka';font-size:18px;color:var(--roof);display:block}
+  .htype .desc{display:none;font-size:14.5px;color:var(--soft);margin-top:6px}
+  .htype.open{background:#FFF6E8;border-color:var(--sun)}
+  .htype.open .desc{display:block}
+  .htype .tap{font-size:12px;color:#b89b6e;font-style:italic;margin-top:4px}
+  .htype.open .tap{display:none}
+
+  /* generic interactive message */
+  .msg{text-align:center;font-family:'Fredoka';font-size:16px;min-height:24px;margin-top:10px}
+
+  /* DRAG-DROP SORTING */
+  .tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#FBF1DF;border-radius:18px;padding:14px;margin:12px 0;min-height:90px}
+  .dcard{background:#fff;border:3px solid #EEDFC6;border-radius:16px;padding:8px 10px 6px;text-align:center;cursor:grab;
+    box-shadow:0 4px 0 var(--shadow);transition:.15s;width:104px}
+  .dcard svg,.dcard .pe{width:64px;height:54px;display:block;margin:0 auto}
+  .dcard .pe{font-size:42px;line-height:54px}
+  .dcard b{font-family:'Fredoka';font-size:13px}
+  .dcard.sel{border-color:var(--sun);background:#FFF6E8;transform:translateY(-4px) scale(1.05)}
+  .dcard.placed{display:none}
+  .bins{display:grid;gap:14px;margin-top:6px}
+  .bins.two{grid-template-columns:1fr 1fr}
+  .bins.three{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:560px){.bins.three{grid-template-columns:1fr}}
+  .bin{border-radius:20px;padding:14px;text-align:center;color:#fff;box-shadow:0 5px 0 var(--shadow);
+    min-height:120px;cursor:pointer;transition:.15s;border:4px solid transparent}
+  .bin.hot{border-color:var(--sun);transform:scale(1.03)}
+  .bin .bicon{font-size:30px}
+  .bin b{font-family:'Fredoka';font-size:15px;display:block;margin:2px 0 6px}
+  .bin .slot{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:36px}
+  .bin .mini{background:rgba(255,255,255,.95);color:var(--ink);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;animation:pop .4s backwards}
+  @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+  /* MATCH game */
+  .match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+  .mcol{display:flex;flex-direction:column;gap:10px}
+  .mitem{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #EEDFC6;border-radius:16px;padding:11px;
+    font-family:'Fredoka';font-size:15px;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.12s;text-align:left;width:100%}
+  .mitem .mp{font-size:26px;flex-shrink:0}
+  .mitem .mp svg{width:34px;height:30px;display:block}
+  .mitem.sel{border-color:var(--violet);background:#F1EEFF;transform:scale(1.03)}
+  .mitem.done{background:#E4F8E3;border-color:var(--leaf);opacity:.85;cursor:default}
+  .mitem.wrongflash{border-color:var(--pop);background:#FFE3E7;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* JUMBLE / unscramble */
+  .jumble{background:#FBF1DF;border-radius:18px;padding:16px;margin:12px 0;text-align:center}
+  .jclue{font-size:15px;color:var(--soft);margin-bottom:8px}
+  .jletters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .jbtn{width:46px;height:46px;border:none;border-radius:12px;background:var(--brick);color:#fff;font-family:'Fredoka';
+    font-size:22px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.1s}
+  .jbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+  .jbtn.used{background:#D9C4A5;color:#fff;pointer-events:none}
+  .jslots{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+  .jslot{width:42px;height:48px;border-radius:10px;border:3px dashed #C9A876;background:#fff;display:flex;
+    align-items:center;justify-content:center;font-family:'Fredoka';font-size:22px;color:var(--roof)}
+  .jslot.filled{border-style:solid;background:#FFF6E8}
+  .jbtns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .mini-btn{font-family:'Fredoka';font-size:14px;border:none;background:var(--teal);color:#fff;padding:9px 16px;
+    border-radius:20px;cursor:pointer;box-shadow:0 4px 0 var(--shadow)}
+  .mini-btn.alt{background:#B0A0C9}
+  .mini-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+
+  /* CROSSWORD */
+  .cw-wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+  .cw-grid{display:grid;gap:3px}
+  .cw-cell{width:38px;height:38px;position:relative}
+  .cw-cell.block{background:transparent}
+  .cw-cell input{width:100%;height:100%;border:2px solid #C9A876;border-radius:6px;text-align:center;
+    font-family:'Fredoka';font-size:18px;text-transform:uppercase;color:var(--roof);background:#fff;padding:0}
+  .cw-cell input:focus{outline:none;border-color:var(--sun);background:#FFF6E8}
+  .cw-cell input.ok{background:#E4F8E3;border-color:var(--leaf)}
+  .cw-cell .num{position:absolute;top:0;left:2px;font-size:9px;color:var(--soft);font-weight:700}
+  .cw-clues{font-size:14.5px;max-width:300px}
+  .cw-clues h4{font-family:'Fredoka';color:var(--roof);margin:6px 0 4px}
+  .cw-clues div{margin:4px 0}
+
+  /* QUIZ */
+  .q{margin:16px 0;background:#FAF4E9;border-radius:18px;padding:16px;border:2px solid #EBDFC7}
+  .q .qq{font-family:'Fredoka';font-size:17px;margin-bottom:4px}
+  .q .qpic{text-align:center;font-size:40px;margin:6px 0}
+  .q .qimg{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:3px solid #EEDFC6;border-radius:14px;
+    padding:12px 14px;margin:8px 0;font-family:'Nunito';font-size:16px;cursor:pointer;transition:.12s}
+  .opt:hover{border-color:var(--brick)}
+  .opt.right{background:#E4F8E3;border-color:var(--leaf)}
+  .opt.wrong{background:#FFE3E7;border-color:var(--pop)}
+  .qfb{font-weight:800;margin-top:8px;min-height:22px;font-size:15px}
+  .qfb.g{color:var(--leaf)}.qfb.b{color:var(--pop)}
+  .badge-line{font-size:22px;text-align:center;margin:8px 0;font-family:'Fredoka';color:var(--roof)}
+
+  .remember{background:linear-gradient(135deg,#FFF3D6,#FFE7B5);border-radius:22px;padding:18px 20px;margin:14px 0;border:3px solid #E6C77E}
+  .remember h3{color:var(--roof);margin-top:0}
+  .trick{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:16px;box-shadow:0 3px 0 var(--shadow)}
+
+  .confetti{position:fixed;top:-20px;width:11px;height:11px;border-radius:2px;z-index:9999;pointer-events:none}
+  .cel{animation:celp .5s ease}@keyframes celp{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .footer{text-align:center;color:var(--soft);font-size:14px;margin-top:24px}
+  .seasons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media(max-width:560px){.seasons{grid-template-columns:1fr}}
+  .season{border-radius:18px;padding:14px;text-align:center;color:#fff;box-shadow:0 5px 0 var(--shadow)}
+  .s-sum{background:#F4A93C}.s-win{background:#5BAEDC}.s-rain{background:#5B9BD5}
+  .season .se{font-size:40px}.season b{font-family:'Fredoka';font-size:17px;display:block;margin-top:2px}
+  .season small{font-size:13px;opacity:.95;display:block;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="bgcloud" style="top:8%;font-size:60px;animation-duration:50s">☁️</div>
+<div class="bgcloud" style="top:30%;font-size:44px;animation-duration:70s">☁️</div>
+<div class="bgcloud" style="top:54%;font-size:80px;animation-duration:60s">☁️</div>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="house-mascot">
+      <svg viewBox="0 0 160 140">
+        <!-- friendly house 'Homey' -->
+        <rect x="36" y="66" width="88" height="60" rx="6" fill="#F2C879" stroke="#caa050" stroke-width="3"/>
+        <polygon points="80,28 26,70 134,70" fill="#C0492B" stroke="#9a3a22" stroke-width="3"/>
+        <rect x="68" y="92" width="24" height="34" rx="3" fill="#A9743C"/>
+        <circle cx="86" cy="110" r="2.5" fill="#ffe"/>
+        <!-- windows = eyes -->
+        <rect x="48" y="80" width="20" height="20" rx="3" fill="#fff" stroke="#caa050" stroke-width="2"/>
+        <rect x="92" y="80" width="20" height="20" rx="3" fill="#fff" stroke="#caa050" stroke-width="2"/>
+        <circle cx="58" cy="90" r="5" fill="#2a1c0e"/><circle cx="102" cy="90" r="5" fill="#2a1c0e"/>
+        <circle cx="60" cy="88" r="1.6" fill="#fff"/><circle cx="104" cy="88" r="1.6" fill="#fff"/>
+        <!-- smile -->
+        <path d="M64 116 Q80 126 96 116" stroke="#9a3a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="48" cy="108" r="5" fill="#FF9Fb0" opacity=".5"/><circle cx="112" cy="108" r="5" fill="#FF9Fb0" opacity=".5"/>
+        <!-- chimney + smoke -->
+        <rect x="104" y="40" width="12" height="22" fill="#9a3a22"/>
+        <circle cx="110" cy="34" r="5" fill="#fff" opacity=".8"/><circle cx="118" cy="24" r="4" fill="#fff" opacity=".7"/>
+      </svg>
+    </div>
+    <h1>Housing &amp; Clothing</h1>
+    <div class="tag">🏠 A Cozy Adventure with Homey · Class 2 &amp; 3</div>
+  </div>
+
+  <div class="toc">
+    <a href="#learn">📖 Learn</a>
+    <a href="#sort">🧺 Sort Game</a>
+    <a href="#match">🔗 Match</a>
+    <a href="#jumble">🔤 Jumble</a>
+    <a href="#cross">✏️ Crossword</a>
+    <a href="#quiz">🏆 Quiz</a>
+  </div>
+
+  <!-- INTRO -->
+  <div class="card" id="learn">
+    <p class="big">Say hi to <span class="pop">Homey</span> the house! 🏠 A <b>house</b> is a place where we live and feel safe. It protects us from the <b>Sun, rain, wind, snow</b> and <b>wild animals</b>. Let's explore houses, rooms and clothes — then play lots of games!</p>
+  </div>
+
+  <!-- TYPES OF HOUSES -->
+  <div class="card">
+    <span class="eyebrow c-house">🏠 Part 1 · Types of Houses</span>
+    <h2>Different Types of Houses</h2>
+    <p>Tap each house to learn its secret! 👇</p>
+    <div class="htypes">
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><rect x="14" y="32" width="56" height="34" fill="#F2C879" stroke="#caa050" stroke-width="2"/><polygon points="42,8 8,34 76,34" fill="#C0492B"/><rect x="34" y="44" width="16" height="22" fill="#A9743C"/></svg>
+        <b>Permanent House</b>
+        <div class="tap">tap me</div>
+        <div class="desc">A strong house that <b>cannot be moved</b>. Example: <b>Bungalow</b>. Made to last a long time!</div>
+      </div>
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><polygon points="42,14 16,60 68,60" fill="#5E8B6E" stroke="#3f6650" stroke-width="2"/><rect x="36" y="42" width="12" height="18" fill="#3f6650"/></svg>
+        <b>Temporary House</b>
+        <div class="tap">tap me</div>
+        <div class="desc">A house that <b>can be moved</b> from one place to another. Examples: <b>Tent, Caravan, Houseboat</b>.</div>
+      </div>
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><rect x="20" y="30" width="44" height="24" fill="#D9694B"/><polygon points="42,12 16,30 68,30" fill="#C0492B"/><rect x="26" y="54" width="6" height="14" fill="#7a5230"/><rect x="52" y="54" width="6" height="14" fill="#7a5230"/></svg>
+        <b>Stilt House</b>
+        <div class="tap">tap me</div>
+        <div class="desc">Built on <b>wooden poles called stilts</b>, high above the ground. Found in <b>flood-prone areas</b>!</div>
+      </div>
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><path d="M14 58 A28 28 0 0 1 70 58 Z" fill="#DCEEF7" stroke="#a9c9da" stroke-width="2"/><path d="M30 58 A14 14 0 0 1 54 58 Z" fill="#b9d6e6"/><line x1="14" y1="44" x2="70" y2="44" stroke="#a9c9da" stroke-width="1.5"/></svg>
+        <b>Igloo</b>
+        <div class="tap">tap me</div>
+        <div class="desc">A <b>dome-shaped house made of ice blocks</b>. Found in <b>snowy regions</b>. Eskimos live in igloos!</div>
+      </div>
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><rect x="18" y="36" width="48" height="30" fill="#C9A06A" stroke="#9a7846" stroke-width="2"/><polygon points="42,14 14,36 70,36" fill="#E0C36A"/><rect x="36" y="48" width="12" height="18" fill="#7a5230"/></svg>
+        <b>Kutcha House</b>
+        <div class="tap">tap me</div>
+        <div class="desc">Made of <b>mud, straw and wood</b>. It is <b>not very strong</b>. Example: a <b>Hut</b>.</div>
+      </div>
+      <div class="htype" onclick="this.classList.toggle('open')">
+        <svg class="hicon" viewBox="0 0 84 70"><rect x="18" y="34" width="48" height="32" fill="#E0A0B0" stroke="#b97485" stroke-width="2"/><polygon points="42,12 14,34 70,34" fill="#8a5a3a"/><rect x="36" y="48" width="12" height="18" fill="#6a4326"/></svg>
+        <b>Pucca House</b>
+        <div class="tap">tap me</div>
+        <div class="desc">Made of <b>bricks, cement and iron</b>. It is <b>very strong</b>! Most modern houses are pucca.</div>
+      </div>
+    </div>
+    <div class="fact"><span class="ic">🏔️</span><span><b>Roofs:</b> Houses in <b>plains</b> have <b>flat</b> roofs. Houses in <b>hills/snowy areas</b> have <b>sloping</b> roofs so snow and rain slide off!</span></div>
+  </div>
+
+  <!-- ROOMS -->
+  <div class="card">
+    <span class="eyebrow c-room">🚪 Part 2 · Rooms in a House</span>
+    <h2>Different Rooms of a House</h2>
+    <div class="fact teal"><span class="ic">🛏️</span><span><b>Bedroom</b> — to take rest and sleep.</span></div>
+    <div class="fact teal"><span class="ic">🛋️</span><span><b>Living room</b> — to welcome our guests (has a sofa, TV).</span></div>
+    <div class="fact teal"><span class="ic">🍽️</span><span><b>Dining room</b> — to eat our meals.</span></div>
+    <div class="fact teal"><span class="ic">🛁</span><span><b>Bathroom</b> — to take a bath and brush teeth.</span></div>
+    <div class="fact teal"><span class="ic">🍳</span><span><b>Kitchen</b> — to cook food.</span></div>
+    <div class="fact teal"><span class="ic">📚</span><span><b>Study room</b> — to study and read.</span></div>
+  </div>
+
+  <!-- CLOTHES -->
+  <div class="card">
+    <span class="eyebrow c-cloth">👕 Part 3 · Clothes for Seasons</span>
+    <h2>Clothes We Wear</h2>
+    <p>We wear different clothes in different seasons!</p>
+    <div class="seasons">
+      <div class="season s-sum"><span class="se">👕</span><b>Summer</b><small>Cotton clothes — absorb sweat &amp; keep us cool</small></div>
+      <div class="season s-win"><span class="se">🧥</span><b>Winter</b><small>Woollen clothes — keep us warm</small></div>
+      <div class="season s-rain"><span class="se">🧥</span><b>Rainy</b><small>Waterproof / raincoat — keep us dry</small></div>
+    </div>
+  </div>
+
+  <!-- FIBRES -->
+  <div class="card">
+    <span class="eyebrow c-fibre">🧵 Part 4 · Where Clothes Come From</span>
+    <h2>Fibres — What Clothes Are Made Of</h2>
+    <div class="fact green"><span class="ic">🌱</span><span><b>Cotton</b> comes from the <b>fruit of the cotton plant</b>. (a plant fibre)</span></div>
+    <div class="fact green"><span class="ic">🪱</span><span><b>Jute</b> comes from the <b>stem of the jute plant</b>. (a plant fibre)</span></div>
+    <div class="fact violet"><span class="ic">🐛</span><span><b>Silk</b> comes from the <b>cocoon of the silkworm</b> (silk moth). Smooth and shiny! (an animal fibre)</span></div>
+    <div class="fact violet"><span class="ic">🐑</span><span><b>Wool</b> comes from the <b>hair of sheep, goat</b>, etc. Warm and fluffy! (an animal fibre)</span></div>
+  </div>
+
+  <!-- GAME 1: SORT PERMANENT VS TEMPORARY -->
+  <div class="card" id="sort">
+    <span class="eyebrow c-game">🧺 Game 1 · Sorting</span>
+    <h2>Sort the Houses!</h2>
+    <p class="big">Can a house be moved or not? Tap a house, then tap the right basket! 👇</p>
+    <div class="tray" id="trayA">
+      <div class="dcard" data-type="perm" data-name="Bungalow"><span class="pe">🏡</span><b>Bungalow</b></div>
+      <div class="dcard" data-type="temp" data-name="Tent"><span class="pe">⛺</span><b>Tent</b></div>
+      <div class="dcard" data-type="temp" data-name="Caravan"><span class="pe">🚐</span><b>Caravan</b></div>
+      <div class="dcard" data-type="perm" data-name="Pucca House"><span class="pe">🏠</span><b>Pucca House</b></div>
+      <div class="dcard" data-type="temp" data-name="Houseboat"><span class="pe">🛥️</span><b>Houseboat</b></div>
+      <div class="dcard" data-type="perm" data-name="Hut"><span class="pe">🛖</span><b>Hut</b></div>
+    </div>
+    <div class="bins two">
+      <div class="bin" style="background:var(--brick)" data-accept="perm" onclick="binTap('A','perm',this)">
+        <div class="bicon">🏠</div><b>Permanent<br>(cannot move)</b><div class="slot" id="A-perm"></div>
+      </div>
+      <div class="bin" style="background:var(--teal)" data-accept="temp" onclick="binTap('A','temp',this)">
+        <div class="bicon">⛺</div><b>Temporary<br>(can move)</b><div class="slot" id="A-temp"></div>
+      </div>
+    </div>
+    <div class="msg" id="msgA">Pick a house to start! 🏠</div>
+  </div>
+
+  <!-- GAME 2: SORT FIBRES PLANT VS ANIMAL -->
+  <div class="card">
+    <span class="eyebrow c-game">🧵 Game 2 · Plant or Animal?</span>
+    <h2>Sort the Fibres!</h2>
+    <p class="big">Does the fibre come from a <b>plant</b> or an <b>animal</b>? Tap, then drop! 👇</p>
+    <div class="tray" id="trayB">
+      <div class="dcard" data-type="plant" data-name="Cotton"><span class="pe">🌱</span><b>Cotton</b></div>
+      <div class="dcard" data-type="animal" data-name="Silk"><span class="pe">🐛</span><b>Silk</b></div>
+      <div class="dcard" data-type="animal" data-name="Wool"><span class="pe">🐑</span><b>Wool</b></div>
+      <div class="dcard" data-type="plant" data-name="Jute"><span class="pe">🪴</span><b>Jute</b></div>
+    </div>
+    <div class="bins two">
+      <div class="bin" style="background:var(--leaf)" data-accept="plant" onclick="binTap('B','plant',this)">
+        <div class="bicon">🌿</div><b>From Plants</b><div class="slot" id="B-plant"></div>
+      </div>
+      <div class="bin" style="background:var(--violet)" data-accept="animal" onclick="binTap('B','animal',this)">
+        <div class="bicon">🐾</div><b>From Animals</b><div class="slot" id="B-animal"></div>
+      </div>
+    </div>
+    <div class="msg" id="msgB">Pick a fibre to start! 🧵</div>
+  </div>
+
+  <!-- GAME 3: MATCH FIBRE TO SOURCE -->
+  <div class="card" id="match">
+    <span class="eyebrow c-game">🔗 Game 3 · Match the Following</span>
+    <h2>Match Fibre to its Source</h2>
+    <p class="big">Tap a <b>fibre</b> on the left, then tap where it <b>comes from</b> on the right! 👇</p>
+    <div class="match-wrap">
+      <div class="mcol" id="mL">
+        <button class="mitem" data-id="cotton" onclick="pickL(this)"><span class="mp">👕</span><b>Cotton</b></button>
+        <button class="mitem" data-id="wool" onclick="pickL(this)"><span class="mp">🧥</span><b>Wool</b></button>
+        <button class="mitem" data-id="silk" onclick="pickL(this)"><span class="mp">🎀</span><b>Silk</b></button>
+        <button class="mitem" data-id="jute" onclick="pickL(this)"><span class="mp">🧺</span><b>Jute</b></button>
+      </div>
+      <div class="mcol" id="mR">
+        <button class="mitem use" data-id="silk" onclick="pickR(this)"><span class="mp">🐛</span><b>Silkworm cocoon</b></button>
+        <button class="mitem use" data-id="jute" onclick="pickR(this)"><span class="mp">🌿</span><b>Stem of plant</b></button>
+        <button class="mitem use" data-id="cotton" onclick="pickR(this)"><span class="mp">🌱</span><b>Cotton plant fruit</b></button>
+        <button class="mitem use" data-id="wool" onclick="pickR(this)"><span class="mp">🐑</span><b>Hair of sheep</b></button>
+      </div>
+    </div>
+    <div class="msg" id="msgM" style="color:var(--violet)">Tap a fibre to begin! ✨</div>
+  </div>
+
+  <!-- GAME 4: MATCH HOUSE TO PLACE -->
+  <div class="card">
+    <span class="eyebrow c-game">🗺️ Game 4 · House &amp; Place</span>
+    <h2>Match House to its Place</h2>
+    <p class="big">Where do we find each house? Tap a house, then tap its place! 👇</p>
+    <div class="match-wrap">
+      <div class="mcol" id="mL2">
+        <button class="mitem" data-id="igloo" onclick="pickL2(this)"><span class="mp">🛖</span><b>Igloo</b></button>
+        <button class="mitem" data-id="stilt" onclick="pickL2(this)"><span class="mp">🏚️</span><b>Stilt house</b></button>
+        <button class="mitem" data-id="flat" onclick="pickL2(this)"><span class="mp">🏢</span><b>Flats</b></button>
+        <button class="mitem" data-id="hut" onclick="pickL2(this)"><span class="mp">🛖</span><b>Hut</b></button>
+      </div>
+      <div class="mcol" id="mR2">
+        <button class="mitem use" data-id="flat" onclick="pickR2(this)"><span class="mp">🏙️</span><b>Cities</b></button>
+        <button class="mitem use" data-id="hut" onclick="pickR2(this)"><span class="mp">🌾</span><b>Villages</b></button>
+        <button class="mitem use" data-id="igloo" onclick="pickR2(this)"><span class="mp">❄️</span><b>Snowy regions</b></button>
+        <button class="mitem use" data-id="stilt" onclick="pickR2(this)"><span class="mp">🌊</span><b>Flood-prone areas</b></button>
+      </div>
+    </div>
+    <div class="msg" id="msgM2" style="color:var(--violet)">Tap a house to begin! ✨</div>
+  </div>
+
+  <!-- GAME 5: JUMBLE / UNSCRAMBLE -->
+  <div class="card" id="jumble">
+    <span class="eyebrow c-game">🔤 Game 5 · Unscramble</span>
+    <h2>Jumbled Words!</h2>
+    <p class="big">Tap the letters in the right order to spell the word. Use the clue to help! 👇</p>
+    <div id="jumbleHost"></div>
+    <div class="msg" id="msgJ">Let's unscramble! 🔤</div>
+  </div>
+
+  <!-- GAME 6: CROSSWORD -->
+  <div class="card" id="cross">
+    <span class="eyebrow c-game">✏️ Game 6 · Mini Crossword</span>
+    <h2>Housing Crossword</h2>
+    <p class="big">Type a letter in each box using the clues. Boxes turn green when correct! 👇</p>
+    <div class="cw-wrap">
+      <div class="cw-grid" id="cwGrid"></div>
+      <div class="cw-clues" id="cwClues"></div>
+    </div>
+    <div class="jbtns"><button class="mini-btn" onclick="checkCross()">Check ✅</button>
+      <button class="mini-btn alt" onclick="revealCross()">Show answers</button></div>
+    <div class="msg" id="msgC">Fill in the boxes! ✏️</div>
+  </div>
+
+  <!-- OLYMPIAD QUIZ -->
+  <div class="card" id="quiz">
+    <span class="eyebrow c-quiz">🏆 Olympiad Quiz</span>
+    <h2>Be a Housing Champion!</h2>
+    <p>Tap your answer. Some are tricky — read carefully like a real Olympiad! ⭐</p>
+    <div id="quizHost"></div>
+    <div class="badge-line" id="badge">⭐ Score: 0 / 0</div>
+  </div>
+
+  <!-- MEMORY -->
+  <div class="card">
+    <div class="remember">
+      <h3>🌟 Super Memory Tricks</h3>
+      <div class="trick">🏠 <b>Permanent</b> = can't move (bungalow, pucca). <b>Temporary</b> = can move (tent, caravan, houseboat).</div>
+      <div class="trick">🧱 <b>Kutcha</b> = mud, straw, wood (weak). <b>Pucca</b> = bricks, cement, iron (strong).</div>
+      <div class="trick">❄️ <b>Igloo</b> = ice, snowy areas. 🌊 <b>Stilt house</b> = poles, flood areas.</div>
+      <div class="trick">🏔️ Plains → <b>flat</b> roof. Hills/snow → <b>sloping</b> roof.</div>
+      <div class="trick">🧵 Plant fibres: <b>cotton, jute</b>. Animal fibres: <b>silk, wool</b>.</div>
+      <div class="trick">👕 Summer → cotton. 🧥 Winter → wool. ☔ Rainy → waterproof.</div>
+    </div>
+  </div>
+
+  <div class="footer">🎉 Hooray! You finished the Housing &amp; Clothing adventure! You're a champion! 🏠🏆</div>
+</div>
+
+<script>
+/* ===== sound engine ===== */
+let actx=null;
+function AC(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}return actx;}
+function tone(f,s,d,t,v){const a=AC();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=t||'sine';o.frequency.value=f;o.connect(g);g.connect(a.destination);const T=a.currentTime+s;g.gain.setValueAtTime(0.0001,T);g.gain.exponentialRampToValueAtTime(v||0.2,T+0.02);g.gain.exponentialRampToValueAtTime(0.0001,T+d);o.start(T);o.stop(T+d+0.02);}
+const sfx={
+  ding(){tone(880,0,0.15,'sine',0.25);tone(1320,0.08,0.25,'sine',0.2);},
+  buzz(){tone(200,0,0.18,'sawtooth',0.18);tone(150,0.1,0.2,'sawtooth',0.15);},
+  sparkle(){[880,1175,1568].forEach((f,i)=>tone(f,i*0.07,0.25,'triangle',0.18));},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,i*0.12,0.4,'triangle',0.22));}
+};
+function confetti(){
+  sfx.fanfare();
+  const cols=['#FFC857','#5BB85C','#3FB6A8','#FF7A8A','#9B8CFF','#D9694B'];
+  for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
+    c.style.transform=`rotate(${Math.random()*360}deg)`;document.body.appendChild(c);
+    const f=1400+Math.random()*1400;
+    c.animate([{top:'-20px',opacity:1},{top:'100vh',opacity:.9}],{duration:f,easing:'cubic-bezier(.3,.6,.5,1)'});
+    setTimeout(()=>c.remove(),f+50);}
+}
+
+/* ===== SORTING (generic for tray A and B) ===== */
+const sortState={A:{sel:null,done:0,total:6},B:{sel:null,done:0,total:4}};
+function wireTray(tray,key){
+  document.querySelectorAll('#'+tray+' .dcard').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('#'+tray+' .dcard').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel');sortState[key].sel=c;
+      document.getElementById('msg'+key).textContent='Now tap a basket for '+c.dataset.name+'! 👇';
+      document.getElementById('msg'+key).style.color='var(--soft)';
+    });
+    c.setAttribute('draggable','true');
+    c.addEventListener('dragstart',()=>sortState[key].sel=c);
+  });
+}
+function binTap(key,accept,bin){
+  const st=sortState[key], rock=st.sel, msg=document.getElementById('msg'+key);
+  if(!rock){msg.textContent='First tap a card above! 👆';return;}
+  AC();
+  if(rock.dataset.type===accept){
+    const slot=document.getElementById(key+'-'+accept);
+    const m=document.createElement('span');m.className='mini';m.textContent=rock.dataset.name;slot.appendChild(m);
+    rock.classList.add('placed');rock.classList.remove('sel');st.sel=null;st.done++;
+    sfx.ding();msg.textContent='✅ Correct! '+rock.dataset.name+' goes here!';msg.style.color='var(--leaf)';
+    if(st.done===st.total){msg.textContent='🎉 All sorted! Brilliant!';setTimeout(confetti,300);}
+  }else{sfx.buzz();msg.textContent='❌ Oops! Try the other basket.';msg.style.color='var(--pop)';}
+}
+// drag support
+['trayA','trayB'].forEach((t,i)=>{wireTray(t,i===0?'A':'B');});
+document.querySelectorAll('.bin').forEach(b=>{
+  b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('hot');});
+  b.addEventListener('dragleave',()=>b.classList.remove('hot'));
+  b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('hot');
+    const key=b.closest('.card').querySelector('.tray').id==='trayA'?'A':'B';
+    binTap(key,b.dataset.accept,b);});
+});
+
+/* ===== MATCH (two independent boards) ===== */
+function makeMatch(colL,colR,msgId,pickLName,pickRName){
+  let selLeft=null, done=0;
+  const total=document.querySelectorAll('#'+colL+' .mitem').length;
+  window[pickLName]=function(el){
+    if(el.classList.contains('done'))return;AC();
+    document.querySelectorAll('#'+colL+' .mitem').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');selLeft=el;
+    const m=document.getElementById(msgId);m.textContent='Now tap its match! 👉';m.style.color='var(--violet)';
+  };
+  window[pickRName]=function(el){
+    if(el.classList.contains('done'))return;
+    const m=document.getElementById(msgId);
+    if(!selLeft){m.textContent='First tap on the left! 👈';return;}
+    AC();
+    if(el.dataset.id===selLeft.dataset.id){
+      el.classList.add('done');selLeft.classList.add('done');selLeft.classList.remove('sel');selLeft=null;done++;
+      sfx.ding();m.textContent='✅ Great match!';m.style.color='var(--leaf)';
+      if(done===total){m.textContent='🎉 All matched! Superb!';setTimeout(confetti,300);}
+    }else{el.classList.add('wrongflash');sfx.buzz();setTimeout(()=>el.classList.remove('wrongflash'),400);
+      m.textContent='❌ Not a match! Try again.';m.style.color='var(--pop)';}
+  };
+}
+makeMatch('mL','mR','msgM','pickL','pickR');
+makeMatch('mL2','mR2','msgM2','pickL2','pickR2');
+
+/* ===== JUMBLE ===== */
+const jumbles=[
+  {clue:'A house on wheels that can be moved (Hint: starts with C)', word:'CARAVAN'},
+  {clue:'A smooth, shiny fabric from a silkworm', word:'SILK'},
+  {clue:'A house made of ice blocks in snowy lands', word:'IGLOO'},
+  {clue:'A fabric we wear in summer that absorbs sweat', word:'COTTON'}
+];
+let jIndex=0;
+function shuffle(s){let a=s.split('');for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderJumble(){
+  const j=jumbles[jIndex];
+  let scr=shuffle(j.word); if(scr.join('')===j.word) scr=shuffle(j.word);
+  let html='<div class="jumble"><div class="jclue">🔎 Clue: '+j.clue+'</div>';
+  html+='<div class="jslots" id="jslots">';
+  for(let i=0;i<j.word.length;i++) html+='<div class="jslot" data-i="'+i+'"></div>';
+  html+='</div><div class="jletters" id="jletters">';
+  scr.forEach((ch,i)=>{html+='<button class="jbtn" data-ch="'+ch+'" data-k="'+i+'" onclick="jPick(this)">'+ch+'</button>';});
+  html+='</div><div class="jbtns"><button class="mini-btn alt" onclick="jClear()">Clear</button>';
+  html+='<button class="mini-btn" onclick="jNext()">Next word ➡</button></div></div>';
+  document.getElementById('jumbleHost').innerHTML=html;
+  jFilled=[];
+}
+let jFilled=[];
+function jPick(btn){
+  AC();
+  const slots=document.querySelectorAll('#jslots .jslot');
+  const pos=jFilled.length;
+  if(pos>=slots.length)return;
+  slots[pos].textContent=btn.dataset.ch;slots[pos].classList.add('filled');
+  btn.classList.add('used');
+  jFilled.push({btn:btn,ch:btn.dataset.ch});
+  if(jFilled.length===jumbles[jIndex].word.length) jCheck();
+}
+function jCheck(){
+  const guess=jFilled.map(x=>x.ch).join('');
+  const m=document.getElementById('msgJ');
+  if(guess===jumbles[jIndex].word){sfx.sparkle();m.textContent='🎉 Yes! It spells '+jumbles[jIndex].word+'!';m.style.color='var(--leaf)';
+    document.querySelectorAll('#jslots .jslot').forEach(s=>s.style.background='#E4F8E3');}
+  else{sfx.buzz();m.textContent='❌ Not quite — tap Clear and try again!';m.style.color='var(--pop)';}
+}
+function jClear(){renderJumble();document.getElementById('msgJ').textContent='Try again! 🔤';document.getElementById('msgJ').style.color='var(--soft)';}
+function jNext(){jIndex=(jIndex+1)%jumbles.length;renderJumble();document.getElementById('msgJ').textContent='New word! 🔤';document.getElementById('msgJ').style.color='var(--soft)';}
+renderJumble();
+
+/* ===== CROSSWORD ===== */
+/* layout grid 7 cols x 7 rows; words placed manually */
+const CW={
+  cols:9, rows:7,
+  words:[
+    {num:1,r:1,c:1,dir:'across',answer:'TENT',clue:'A temporary cloth house for camping'},
+    {num:2,r:0,c:3,dir:'down',answer:'IGLOO',clue:'House made of ice blocks'},
+    {num:3,r:3,c:0,dir:'across',answer:'HUT',clue:'A small kutcha house in villages'},
+    {num:4,r:1,c:6,dir:'down',answer:'WOOL',clue:'Warm fibre from sheep'},
+    {num:5,r:5,c:2,dir:'across',answer:'SILK',clue:'Shiny fibre from silkworm'}
+  ]
+};
+let cwCells={};
+function buildCross(){
+  // figure which cells are filled
+  const map={};
+  CW.words.forEach(w=>{
+    for(let i=0;i<w.answer.length;i++){
+      const r=w.dir==='across'?w.r:w.r+i;
+      const c=w.dir==='across'?w.c+i:w.c;
+      const key=r+','+c;
+      map[key]=map[key]||{r,c,letter:w.answer[i],num:null};
+      if(i===0) map[key].num=w.num;
+    }
+  });
+  cwCells=map;
+  const grid=document.getElementById('cwGrid');
+  grid.style.gridTemplateColumns='repeat('+CW.cols+',38px)';
+  let html='';
+  for(let r=0;r<CW.rows;r++){
+    for(let c=0;c<CW.cols;c++){
+      const key=r+','+c;
+      if(map[key]){
+        html+='<div class="cw-cell">'+(map[key].num?'<span class="num">'+map[key].num+'</span>':'')+
+          '<input maxlength="1" data-key="'+key+'" data-letter="'+map[key].letter+'"></div>';
+      }else{html+='<div class="cw-cell block"></div>';}
+    }
+  }
+  grid.innerHTML=html;
+  // clues
+  let cl='<h4>Across →</h4>';
+  CW.words.filter(w=>w.dir==='across').forEach(w=>cl+='<div><b>'+w.num+'.</b> '+w.clue+'</div>');
+  cl+='<h4>Down ↓</h4>';
+  CW.words.filter(w=>w.dir==='down').forEach(w=>cl+='<div><b>'+w.num+'.</b> '+w.clue+'</div>');
+  document.getElementById('cwClues').innerHTML=cl;
+  grid.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase();AC();
+      if(inp.value===inp.dataset.letter){inp.classList.add('ok');tone(700,0,0.08,'sine',0.12);}else{inp.classList.remove('ok');}
+      checkCrossSilent();});
+  });
+}
+function checkCrossSilent(){
+  const inps=document.querySelectorAll('#cwGrid input');
+  let all=true;inps.forEach(i=>{if(i.value!==i.dataset.letter)all=false;});
+  if(all){document.getElementById('msgC').textContent='🎉 Crossword complete! Amazing!';document.getElementById('msgC').style.color='var(--leaf)';confetti();}
+}
+function checkCross(){
+  const inps=document.querySelectorAll('#cwGrid input');let ok=0;
+  inps.forEach(i=>{if(i.value===i.dataset.letter){i.classList.add('ok');ok++;}});
+  const m=document.getElementById('msgC');
+  if(ok===inps.length){m.textContent='🎉 All correct! You did it!';m.style.color='var(--leaf)';confetti();}
+  else{m.textContent='✅ '+ok+' / '+inps.length+' boxes correct. Keep going!';m.style.color='var(--brick)';sfx.ding();}
+}
+function revealCross(){document.querySelectorAll('#cwGrid input').forEach(i=>{i.value=i.dataset.letter;i.classList.add('ok');});
+  document.getElementById('msgC').textContent='Here are the answers! 📖';document.getElementById('msgC').style.color='var(--soft)';}
+buildCross();
+
+/* ===== OLYMPIAD QUIZ ===== */
+const quiz=[
+  {q:'Who lives in a CARAVAN (a house on wheels)?',opts:['Eskimos','Nomads','Soldiers in a fort','Kings'],a:1,
+   good:'Yes! Nomads move around, so they live in caravans.',bad:'Nomads move from place to place, so they use caravans.'},
+  {q:'A pucca house is made up of which materials?',opts:['Bricks, cement and iron','Mud and straw','Snow blocks','Cloth'],a:0,
+   good:'Correct! Pucca houses are strong — bricks, cement, iron.',bad:'Pucca = strong = bricks, cement and iron.'},
+  {q:'Riya\'s family camped in a cloth house that folds and is carried. Where did they stay?',pic:'⛺',
+   opts:['Bungalow','Tent','Igloo','Pucca house'],a:1,good:'Right! A tent is a temporary cloth house.',bad:'A foldable cloth house is a tent.'},
+  {q:'Silk is obtained from which animal?',pic:'🐛',opts:['Sheep','Silkworm (silk moth)','Goat','Cow'],a:1,
+   good:'Yes! Silk comes from the silkworm\'s cocoon.',bad:'Silk comes from the cocoon of the silkworm.'},
+  {q:'Aman\'s house is in a place with heavy snowfall. What roof does it have?',opts:['Flat roof','No roof','Sloping roof','Double roof'],a:2,
+   good:'Correct! Sloping roofs let snow slide off.',bad:'In snowy/hilly areas, roofs slope so snow slides off.'},
+  {q:'TRUE or FALSE: "Igloos are made of clay bricks and cement."',opts:['True','False'],a:1,
+   good:'Right! That\'s FALSE — igloos are made of ICE blocks.',bad:'It is FALSE. Igloos are made of ice, not bricks.'},
+  {q:'Which fabric is best for a SWIMSUIT (absorbs the LEAST water)?',pic:'🩱',opts:['Cotton','Wool','Nylon','Silk'],a:2,
+   good:'Smart! Nylon absorbs the least water — great for swimsuits.',bad:'Nylon soaks up the least water, so it\'s best for swimsuits.'},
+  {q:'A light, sleeveless dress that absorbs sweat is worn in which season?',pic:'👗',opts:['Summer','Winter','Rainy','Never'],a:0,
+   good:'Yes! Cotton summer clothes absorb sweat and keep us cool.',bad:'Sweat-absorbing cotton clothes are for summer.'},
+  {q:'In which room do we welcome our guests?',pic:'🛋️',opts:['Bedroom','Bathroom','Living room','Kitchen'],a:2,
+   good:'Correct! The living room is for welcoming guests.',bad:'Guests are welcomed in the living room.'},
+  {q:'HOTS: A house is found on water and built mainly of wood. What is it?',pic:'🛥️',opts:['Igloo','Houseboat','Bungalow','Tent'],a:1,
+   good:'Brilliant! A houseboat floats on water and is made of wood.',bad:'On water + wood = houseboat.'},
+  {q:'HOTS: "X is found in a multi-storeyed building; Y is a big house with many rooms and a lawn." X and Y are:',
+   opts:['X = Flat, Y = Bungalow','X = Hut, Y = Tent','X = Igloo, Y = Caravan','X = Tent, Y = Hut'],a:0,
+   good:'Excellent reasoning! X = Flat, Y = Bungalow.',bad:'Multi-storey = Flat; big house with lawn = Bungalow.'}
+];
+let qScore=0,qDone=0;
+function renderQuiz(){
+  let html='';
+  quiz.forEach((item,qi)=>{
+    html+='<div class="q" data-qi="'+qi+'"><div class="qq">'+(qi+1)+'. '+item.q+'</div>';
+    if(item.pic) html+='<div class="qpic">'+item.pic+'</div>';
+    item.opts.forEach((o,oi)=>{html+='<button class="opt" onclick="answer('+qi+','+oi+',this)">'+String.fromCharCode(65+oi)+'. '+o+'</button>';});
+    html+='<div class="qfb" id="fb'+qi+'"></div></div>';
+  });
+  document.getElementById('quizHost').innerHTML=html;
+  document.getElementById('badge').textContent='⭐ Score: 0 / '+quiz.length;
+}
+function answer(qi,oi,btn){
+  const item=quiz[qi],qDiv=btn.closest('.q');
+  if(qDiv.dataset.done)return;qDiv.dataset.done='1';qDone++;AC();
+  const opts=qDiv.querySelectorAll('.opt'),fb=document.getElementById('fb'+qi);
+  if(oi===item.a){btn.classList.add('right');fb.textContent='🎉 '+item.good;fb.className='qfb g';qScore++;sfx.ding();}
+  else{btn.classList.add('wrong');opts[item.a].classList.add('right');fb.textContent='💡 '+item.bad;fb.className='qfb b';sfx.buzz();}
+  const badge=document.getElementById('badge');
+  badge.textContent='⭐ Score: '+qScore+' / '+quiz.length;
+  badge.classList.remove('cel');void badge.offsetWidth;badge.classList.add('cel');
+  if(qDone===quiz.length){
+    setTimeout(()=>{let m='⭐ Score: '+qScore+' / '+quiz.length+'  ';
+      m+=qScore===quiz.length?'🏆 PERFECT! Housing Champion!':qScore>=7?'🎉 Great job!':'💪 Try again to score more!';
+      badge.textContent=m;confetti();},500);
+  }
+}
+renderQuiz();
+</script>
+</body>
+</html>
